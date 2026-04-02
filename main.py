@@ -2,31 +2,54 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 
-data = {'imie':['Anna', 'Klaudia', 'Marta', 'Karolina', 'Ola'],
-    'wiek':[20, 26, 30, 18, 34],
-        'waga':[56, 61, 48, 68, 55], 
-        'wzrost': [168, 156, 173, 155, 166]
-        }
-dataFrame = pd.DataFrame(data=data)
 
-print("Moje dane")
-print(dataFrame)
+#Function to count mean age in population
+def countAge(df):
+    return df['Age'].mean()
 
-wiek_array = np.array(dataFrame['wiek'])
-mean_wiek = wiek_array.mean()
-print('\n')
-print(f' Średni wiek to: {mean_wiek} lat')
-print('Obliczam BMI')
+#Function to add BMI column
+def addBMI(df):
+    df['BMI'] = df['Weight']/(df['Height']/100)**2
+    return df
 
-dataFrame['BMI'] = dataFrame['waga']/(dataFrame['wzrost']/100)**2
+#Function to create BMI bar chart
+def createBMIChart(df):
+    fig, ax = plt.subplots()
+    ax.bar(df['Name'], df['BMI'], color = 'pink')
+    ax.set_title("BMI per person")
+    ax.set_xlabel("Name")
+    ax.set_ylabel("BMI")
+    fig.savefig("bmi_bar_chart.png", dpi=300, bbox_inches="tight")
+    
 
-print(dataFrame)
+#Main function
+def main(df):
+    print("My data")
+    print(df)
+    print('\n')
+    mean_age = countAge(df)
+    print(f' Average age is: {mean_age}')
+    print('Counting BMI...')
+    df_BMI = addBMI(df)
+    print(df_BMI)
+    createBMIChart(df_BMI)
+
+if __name__ == "__main__":
+    
+    data = "data.xlsx"
+    try:
+        df = pd.read_excel(data)
+        required_cols = ['Name', 'Age', 'Weight', 'Height']
+        if not all(col in df.columns for col in required_cols):
+            raise ValueError("Missing columns in data")
+    except FileNotFoundError as e:
+        print(f"Data not avaliable. Error {e}")
+    else:
+        main(df)
 
 
-fig, ax = plt.subplots()
-ax.bar(dataFrame['imie'], dataFrame['BMI'], color = 'pink')
-fig.savefig("bmi_bar_chart.png", dpi=300, bbox_inches="tight")
-ax.set_title("BMI per person")
-ax.set_xlabel("Name")
-ax.set_ylabel("BMI")
-plt.show()
+
+
+
+
+
